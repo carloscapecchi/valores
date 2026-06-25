@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Screening Exploratorio de Valores</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef1f5;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 2px 12px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+}
+
+.item{
+    margin-bottom:12px;
+    padding:10px;
+    border-bottom:1px solid #eee;
+}
+
+select{
+    width:80px;
+    margin-left:10px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    background:#2d6cdf;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#1f57b8;
+}
+
+.resultado{
+    margin-top:25px;
+    padding:15px;
+    background:#f7f9fc;
+    border-radius:8px;
+}
+
+.bar-container{
+    background:#ddd;
+    height:10px;
+    border-radius:5px;
+    margin-top:4px;
+}
+
+.bar{
+    height:10px;
+    background:#2d6cdf;
+    border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Screening Exploratorio de Valores</h1>
+
+<p>Indica cuánto te representa cada afirmación (1 = nada / 5 = mucho).</p>
+
+<div id="items"></div>
+
+<button onclick="calcular()">Ver resultados</button>
+<button onclick="window.print()">Imprimir / Guardar captura</button>
+
+<div id="resultado" class="resultado" style="display:none;"></div>
+
+</div>
+
+<script>
+
+const items = [
+{t:"Me esfuerzo por ayudar cuando alguien lo necesita", v:"Compasión"},
+{t:"Me importa ser una persona honesta incluso cuando es difícil", v:"Integridad"},
+{t:"Busco mejorar continuamente mis habilidades", v:"Crecimiento"},
+{t:"Prefiero tomar mis propias decisiones aunque sea riesgoso", v:"Autonomía"},
+{t:"Me siento bien cuando logro mis objetivos", v:"Logro"},
+{t:"Disfruto tener relaciones cercanas y profundas", v:"Conexión"},
+{t:"Siento que necesito un propósito en lo que hago", v:"Sentido"},
+{t:"Me importa cuidar mi salud física y mental", v:"Bienestar"},
+{t:"Me molesta la injusticia hacia otros", v:"Justicia"},
+{t:"Me esfuerzo por cumplir lo que prometo", v:"Responsabilidad"},
+
+{t:"Me interesa entender cómo funcionan las cosas", v:"Crecimiento"},
+{t:"Prefiero resolver problemas por mi cuenta", v:"Autonomía"},
+{t:"Disfruto ayudar emocionalmente a otros", v:"Compasión"},
+{t:"Me importa ser coherente con mis principios", v:"Integridad"},
+{t:"Busco desafíos que me hagan mejorar", v:"Logro"},
+{t:"Valoro sentirme conectado emocionalmente con otros", v:"Conexión"},
+{t:"Quiero que mi vida tenga un sentido profundo", v:"Sentido"},
+{t:"Hago cosas para mantenerme saludable", v:"Bienestar"},
+{t:"Me incomoda ver desigualdad o abuso", v:"Justicia"},
+{t:"Soy responsable con mis compromisos", v:"Responsabilidad"},
+
+{t:"Me gusta aprender cosas nuevas constantemente", v:"Crecimiento"},
+{t:"Prefiero no depender demasiado de otros", v:"Autonomía"},
+{t:"Me nace apoyar a personas que sufren", v:"Compasión"},
+{t:"Actúo de acuerdo con lo que considero correcto", v:"Integridad"},
+{t:"Me esfuerzo por superarme", v:"Logro"},
+{t:"Valoro compartir tiempo con personas importantes", v:"Conexión"},
+{t:"Busco que lo que hago tenga sentido", v:"Sentido"},
+{t:"Cuidar mi bienestar es una prioridad", v:"Bienestar"},
+{t:"Defiendo lo que considero justo", v:"Justicia"},
+{t:"Cumplo mis responsabilidades aunque cueste", v:"Responsabilidad"}
+];
+
+const valores = ["Compasión","Integridad","Crecimiento","Autonomía","Logro","Conexión","Sentido","Bienestar","Justicia","Responsabilidad"];
+
+function cargar(){
+    let html = "";
+    items.forEach((it,i)=>{
+        html += `
+        <div class="item">
+        ${i+1}. ${it.t}
+        <select id="i${i}">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        </select>
+        </div>`;
+    });
+    document.getElementById("items").innerHTML = html;
+}
+
+function calcular(){
+
+    let scores = {};
+    valores.forEach(v => scores[v]=0);
+
+    items.forEach((it,i)=>{
+        let val = parseInt(document.getElementById("i"+i).value);
+        scores[it.v] += val;
+    });
+
+    let orden = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+
+    let html = "<h2>Resultados de Valores Inferidos</h2>";
+
+    let max = 15;
+
+    orden.forEach(o=>{
+        let porcentaje = (o[1]/max)*100;
+        html += `
+        <div>
+        <strong>${o[0]}</strong> (${o[1]}/15)
+        <div class="bar-container">
+        <div class="bar" style="width:${porcentaje}%"></div>
+        </div>
+        </div><br>`;
+    });
+
+    html += `
+    <hr>
+    <p><strong>Lectura clínica sugerida:</strong></p>
+    <p>Estos resultados reflejan patrones de orientación valorativa, no rasgos fijos.</p>
+    <p>Preguntas guía:</p>
+    <ul>
+    <li>¿Qué valores están más vividos actualmente?</li>
+    <li>¿Cuáles están limitados o en conflicto?</li>
+    <li>¿Qué conductas concretas los representan?</li>
+    </ul>
+    `;
+
+    document.getElementById("resultado").innerHTML = html;
+    document.getElementById("resultado").style.display = "block";
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>
